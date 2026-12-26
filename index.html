@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ghost Vid Gen"><meta name="theme-color" content="#0b0614">
+<title>Ghost Vid Gen Studio</title>
+<style>
+:root{--bg:#0b0614;--panel:#170b2e;--panel2:#1f0f3d;--uv:#a855f7;--uv2:#7c3aed;--cyan:#22d3ee;--text:#f3efff;--muted:#b8a8d9;--line:#3b2166}
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,system-ui,sans-serif;background:radial-gradient(1000px 500px at 20% -10%,#3b1470,transparent),var(--bg);color:var(--text)}
+header{padding:22px 28px 6px}h1{margin:0;font-size:30px;letter-spacing:.5px}h1 span{color:var(--uv);text-shadow:0 0 18px var(--uv)}
+.sub{color:var(--muted);margin-top:4px}main{display:grid;grid-template-columns:380px 1fr;gap:18px;padding:18px 28px 30px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 0 24px rgba(124,58,237,.25)}
+h2{margin:0 0 12px;font-size:17px}.methods{display:grid;gap:9px}
+.method{border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:rgba(255,255,255,.03)}
+.method:hover{border-color:var(--uv)}.method.sel{border-color:var(--uv);background:rgba(168,85,247,.16);box-shadow:0 0 14px rgba(168,85,247,.45)}
+.method b{display:block}.method small{color:var(--muted)} .badge{float:right;font-size:11px;color:#0b0614;background:var(--cyan);border-radius:20px;padding:2px 8px;font-weight:700}
+textarea,input,select{width:100%;background:#0d0620;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+textarea{min-height:110px;resize:vertical}label{font-size:12px;color:var(--muted);display:block;margin:12px 0 5px}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+button{background:linear-gradient(90deg,var(--uv2),var(--uv));color:white;border:0;border-radius:11px;padding:12px 16px;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;border:1px solid var(--uv);color:var(--text)}button:hover{filter:brightness(1.15)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.note{color:var(--muted);font-size:13px;line-height:1.45}
+.variant{border:1px dashed var(--line);border-radius:10px;padding:9px;margin-top:8px;font-size:13px;color:var(--muted)}
+.variant button{padding:5px 10px;font-size:12px;margin-left:8px}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.clip{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0d0620}
+.clip video{width:100%;aspect-ratio:16/9;background:#000;display:block}.clip .meta{padding:10px;font-size:12px;color:var(--muted);word-break:break-word}
+.clip .meta b{color:var(--text);display:block;font-size:13px}.clip .acts{display:flex;gap:8px;padding:0 10px 10px}.clip .acts button{flex:1;padding:7px;font-size:12px}
+.drop{border:2px dashed var(--uv2);border-radius:14px;padding:18px;text-align:center;color:var(--muted);margin-bottom:14px}
+.drop.over{background:rgba(168,85,247,.15);color:var(--text)} .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#24104d;border:1px solid var(--uv);padding:11px 18px;border-radius:30px;display:none;z-index:9}
+.star{cursor:pointer;font-size:18px;color:#554} .star.on{color:#facc15;text-shadow:0 0 8px #facc15} .queueItem{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px;font-size:13px} .queueItem span{flex:1;color:var(--muted)} .queueItem button{padding:6px 10px;font-size:12px} .hist{font-size:12px;color:var(--muted);max-height:180px;overflow:auto}.hist div{padding:6px 0;border-bottom:1px solid var(--line)}
+</style></head><body>
+<header><h1>👻 Ghost <span>Vid Gen Studio</span></h1><div class="sub">Pick a generator → write your prompt → launch (prompt auto-copies, just paste) → drop the downloaded clip into your library.</div></header>
+<main>
+<section class="card"><h2>1 · Choose generator</h2><div class="methods" id="methods"></div>
+<p class="note">Free tiers can't be embedded or auto-driven (login walls + no free APIs), so Launch copies your finished prompt and opens the generator — one paste and you're generating. Your downloads come back here into the library below.</p></section>
+<section>
+<div class="card"><h2>2 · Your prompt</h2>
+<div class="row" style="grid-template-columns:1fr auto auto;margin-bottom:10px"><select id="template"><option value="">📋 Prompt templates (GhostLegacyX)…</option>
+<option value="A friendly glowing ghost mascot with ultraviolet aura floating through a neon arcade, waving at camera, logo reveal energy">Ghost mascot intro</option>
+<option value="Epic gaming montage moment, sniper scope zoom into a perfect headshot, slow motion, dramatic light">Sniper montage clip</option>
+<option value="Steampunk robot with brass gears and glowing amber eyes turning to camera and nodding, workshop background">Steampunk robot (Meta)</option>
+<option value="Retro arcade cabinet exploding into purple neon particles that form a ghost shape">Arcade logo sting</option>
+<option value="Haunted mansion hallway, flickering ultraviolet lights, ghost drifting toward camera, horror tension">Horror ghost scene</option>
+<option value="Cyberpunk city street at night, rain, neon signs reflecting on wet pavement, lone hooded figure walking">Cyberpunk B-roll</option></select>
+<button class="ghost" id="ideaBtn">💡 Random idea</button><button class="ghost" id="clearBtn">Clear</button></div>
+<textarea id="prompt" placeholder="A steampunk robot ghost DJ performing in a neon ultraviolet club, crowd dancing, cinematic camera push-in..."></textarea>
+<div class="row">
+<div><label>Style</label><select id="style"><option value="">As written</option><option>cinematic, photorealistic</option><option>anime style</option><option>retro arcade / synthwave</option><option>dark horror atmosphere</option><option>bright Pixar-style 3D animation</option><option>gritty found-footage realism</option></select></div>
+<div><label>Aspect</label><select id="aspect"><option>9:16 vertical</option><option>16:9 widescreen</option><option>1:1 square</option></select></div>
+<div><label>Camera</label><select id="camera"><option value="">Model's choice</option><option>slow cinematic push-in</option><option>orbiting camera around subject</option><option>handheld energetic movement</option><option>static locked-off shot</option><option>dramatic drone flyover</option></select></div>
+</div>
+<div class="row"><div><label>Target length</label><select id="duration"><option value="">Generator default</option><option>5 seconds</option><option>10 seconds</option><option>15 seconds</option><option>30 seconds</option></select></div>
+<div><label>Mood / energy</label><select id="mood"><option value="">—</option><option>epic and dramatic</option><option>fun and playful</option><option>dark and eerie</option><option>chill and dreamy</option><option>high-energy hype</option></select></div>
+<div><label>Negative (avoid)</label><input id="negative" placeholder="blurry, deformed hands, text"></div></div>
+<label>Final prompt (what gets copied)</label><textarea id="final" style="min-height:70px" readonly></textarea>
+<div class="btns"><button id="launch">🚀 Copy prompt &amp; launch generator</button>
+<button class="ghost" id="variantsBtn">🎲 Make 4 prompt variants</button>
+<button class="ghost" id="copyBtn">Copy only</button>
+<button class="ghost" id="queueBtn">➕ Add to queue</button></div>
+<p class="note">Tip: Ctrl+Enter = launch. Queue up prompt variants, then launch them one by one into the same generator.</p>
+<div id="queue"></div>
+<div id="variants"></div>
+<h2 style="margin-top:20px">Prompt history</h2><div class="hist" id="hist"></div></div>
+
+<div class="card" style="margin-top:18px"><h2>3 · My video library</h2>
+<div class="drop" id="drop">⬇ Drag downloaded videos here, or <button class="ghost" id="pickBtn" style="padding:6px 12px">choose files</button>
+<input type="file" id="filePick" accept="video/*" multiple hidden>
+<div style="margin-top:8px;font-size:12px">Clips are saved inside this studio (browser storage on this PC) with the generator + prompt that made them.</div></div>
+<div class="row" style="grid-template-columns:1fr auto auto;margin-bottom:12px"><input id="libSearch" placeholder="🔎 Search library by name, generator or prompt…">
+<button class="ghost" id="favFilter">⭐ Favorites only</button><button class="ghost" id="exportBtn">Export prompt log</button></div>
+<div class="lib" id="lib"></div><p class="note" id="emptyLib">No clips yet — generate one, download it, drop it here.</p></div>
+</section></main><div class="toast" id="toast"></div>
+<script>
+const METHODS=[
+{id:'loremotion',name:'LoreMotion',desc:'Unlimited free · 15s 480p / 8s 720p · no watermark · short ad',url:'https://loremotion.com/',badge:'BULK'},
+{id:'bing',name:'Bing Video Creator',desc:'Unlimited slow queue · 8s · PHONE app only (opens Bing Create)',url:'https://www.bing.com/create',badge:'UNLIMITED'},
+{id:'vibes',name:'Meta AI Vibes',desc:'Free · ~10s · generous unpublished daily cap · fast variants',url:'https://www.meta.ai/vibes/',badge:'FAST'},
+{id:'flow',name:'Google Flow (Veo)',desc:'~5 clips/day free · 8-10s 720p · no visible watermark · best quality',url:'https://labs.google/flow',badge:'QUALITY'},
+{id:'vids',name:'Google Vids',desc:'15s clips · 25 free thru Jan 31, 2027 promo',url:'https://vids.google.com/',badge:'PROMO'},
+{id:'qwen',name:'Qwen Chat (Wan)',desc:'Free · ~5-10s · a few per day',url:'https://chat.qwen.ai/'},
+{id:'pixverse',name:'PixVerse',desc:'30 credits/day · up to 15s · watermark · 540p free',url:'https://pixverse.ai/'},
+{id:'creen',name:'Creen AI',desc:'Sora/Veo/Kling models · ~2 free clips/day · download within 7 days',url:'https://creen.ai/'},
+{id:'fluxnote',name:'FluxNote',desc:'Finished Short w/ voice+captions · 1 free/mo · paste a script, not a scene',url:'https://fluxnote.io/'},
+{id:'clipaist',name:'Clipaist',desc:'PAUSED — was 15-18s free, no watermark. Check back later',url:'https://clipaist.com/free-video-generator/'}];
+function launchCount(id){const d=JSON.parse(localStorage.getItem('gvg-launches')||'{}');return d[new Date().toDateString()+id]||0}
+function bumpLaunch(id){const d=JSON.parse(localStorage.getItem('gvg-launches')||'{}');const k=new Date().toDateString()+id;d[k]=(d[k]||0)+1;localStorage.setItem('gvg-launches',JSON.stringify(d));renderMethods()}
+let sel=localStorage.getItem('gvg-method')||'loremotion';
+const $=id=>document.getElementById(id);
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2600)}
+function renderMethods(){$('methods').innerHTML=METHODS.map(m=>`<div class="method ${m.id===sel?'sel':''}" data-id="${m.id}">${m.badge?`<span class="badge">${m.badge}</span>`:''}<b>${m.name}</b><small>${m.desc}${launchCount(m.id)?` · launched ${launchCount(m.id)}× today`:''}</small></div>`).join('');
+document.querySelectorAll('.method').forEach(el=>el.onclick=()=>{sel=el.dataset.id;localStorage.setItem('gvg-method',sel);renderMethods()})}
+function finalPrompt(){const p=$('prompt').value.trim();const bits=[p,$('style').value,$('camera').value,$('mood').value,$('duration').value,$('aspect').value].filter(Boolean);let out=bits.join(', ');const neg=$('negative').value.trim();if(neg)out+=`. Avoid: ${neg}`;return out}
+function refresh(){$('final').value=finalPrompt()}
+['prompt','style','aspect','camera','duration','mood','negative'].forEach(id=>$(id).addEventListener('input',refresh));
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();return true}}
+function saveHist(){const h=JSON.parse(localStorage.getItem('gvg-hist')||'[]');h.unshift({m:METHODS.find(x=>x.id===sel).name,p:finalPrompt(),t:new Date().toLocaleString()});localStorage.setItem('gvg-hist',JSON.stringify(h.slice(0,30)));renderHist()}
+function renderHist(){const h=JSON.parse(localStorage.getItem('gvg-hist')||'[]');$('hist').innerHTML=h.length?h.map((x,i)=>`<div><b>${x.m}</b> · ${x.t} <button class="ghost" style="padding:2px 8px;font-size:11px" data-reuse="${i}">Reuse</button><br>${x.p.replace(/</g,'&lt;')}</div>`).join(''):'<div>Nothing launched yet.</div>';document.querySelectorAll('[data-reuse]').forEach(b=>b.onclick=()=>{const h2=JSON.parse(localStorage.getItem('gvg-hist')||'[]');$('prompt').value=h2[+b.dataset.reuse].p;$('style').value='';$('camera').value='';$('mood').value='';$('duration').value='';refresh();toast('Prompt restored ↩')})}
+$('launch').onclick=async()=>{if(!$('prompt').value.trim())return toast('Write a prompt first 👻');
+await copyText(finalPrompt());saveHist();const m=METHODS.find(x=>x.id===sel);
+bumpLaunch(sel);toast('Prompt copied — paste it into '+m.name);window.open(m.url,'_blank')};
+$('copyBtn').onclick=async()=>{await copyText(finalPrompt());toast('Prompt copied')};
+$('variantsBtn').onclick=()=>{const base=$('prompt').value.trim();if(!base)return toast('Write a prompt first 👻');
+const twists=['golden-hour lighting, lens flare, epic scale','neon ultraviolet glow, fog, dramatic rim light','ultra-detailed textures, shallow depth of field, slow motion','dynamic action, sparks and particles in the air, high energy'];
+$('variants').innerHTML=twists.map((t,i)=>{const v=`${base}, ${t}, ${$('aspect').value}`;return `<div class="variant"><b>V${i+1}</b> ${v.replace(/</g,'&lt;')}<button data-v="${encodeURIComponent(v)}">Use + copy</button></div>`}).join('');
+document.querySelectorAll('#variants button').forEach(b=>b.onclick=async()=>{const v=decodeURIComponent(b.dataset.v);$('prompt').value=v;$('style').value='';$('camera').value='';refresh();await copyText(v);toast('Variant copied — hit Launch')})};
+/* Library: IndexedDB */
+let db;const req=indexedDB.open('ghost-vid-gen',1);
+req.onupgradeneeded=()=>req.result.createObjectStore('clips',{keyPath:'id',autoIncrement:true});
+req.onsuccess=()=>{db=req.result;renderLib()};
+function tx(mode){return db.transaction('clips',mode).objectStore('clips')}
+async function addFiles(files){for(const f of files){if(!f.type.startsWith('video'))continue;
+await new Promise(r=>{const q=tx('readwrite').add({name:f.name,blob:f,method:METHODS.find(x=>x.id===sel).name,prompt:finalPrompt(),t:new Date().toLocaleString()});q.onsuccess=q.onerror=r})}
+toast('Saved to library 🎬');renderLib()}
+function renderLib(){if(!db)return;const q=tx('readonly').getAll();q.onsuccess=()=>{let clips=q.result.reverse();const term=($('libSearch').value||'').toLowerCase();if(term)clips=clips.filter(c=>(c.name+c.method+(c.prompt||'')).toLowerCase().includes(term));if(favOnly)clips=clips.filter(c=>c.fav);
+$('emptyLib').style.display=clips.length?'none':'block';
+$('lib').innerHTML=clips.map(c=>`<div class="clip"><video controls src="${URL.createObjectURL(c.blob)}"></video>
+<div class="meta"><span class="star ${c.fav?'on':''}" data-fav="${c.id}" title="Favorite">★</span> <b style="display:inline">${c.name.replace(/</g,'&lt;')}</b>${c.method} · ${c.t}<br>${(c.prompt||'').replace(/</g,'&lt;')}</div>
+<div class="acts"><button data-dl="${c.id}">Download</button><button data-ren="${c.id}" class="ghost">Rename</button><button data-reuseclip="${c.id}" class="ghost">Reuse prompt</button><button data-del="${c.id}" class="ghost">Delete</button></div></div>`).join('');
+document.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{const c=clips.find(x=>x.id==b.dataset.fav);c.fav=!c.fav;tx('readwrite').put(c).onsuccess=renderLib});
+document.querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>{const c=clips.find(x=>x.id==b.dataset.ren);const n=prompt('Rename clip:',c.name);if(n){c.name=n;tx('readwrite').put(c).onsuccess=renderLib}});
+document.querySelectorAll('[data-reuseclip]').forEach(b=>b.onclick=()=>{const c=clips.find(x=>x.id==b.dataset.reuseclip);if(c.prompt){$('prompt').value=c.prompt;refresh();window.scrollTo({top:0,behavior:'smooth'});toast('Prompt loaded from clip ↩')}});
+document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{tx('readwrite').delete(+b.dataset.del).onsuccess=renderLib});
+document.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>{const c=clips.find(x=>x.id==b.dataset.dl);const a=document.createElement('a');a.href=URL.createObjectURL(c.blob);a.download=c.name;a.click()})}}
+$('pickBtn').onclick=()=>$('filePick').click();
+$('filePick').onchange=e=>addFiles(e.target.files);
+const drop=$('drop');['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter')$('launch').click()});
+$('template').onchange=e=>{if(e.target.value){$('prompt').value=e.target.value;refresh()}};
+$('clearBtn').onclick=()=>{$('prompt').value='';refresh()};
+const IDEAS=['A ghost DJ dropping the beat in a haunted arcade, ultraviolet lasers','A tiny robot knight fighting a giant arcade boss made of neon','A haunted VR headset floating and glowing in a dark gaming room','A sniper ghost on a rooftop at sunset, cape blowing, city below','A retro game cartridge opening like a portal to a purple dimension','A steampunk airship sailing through storm clouds with lightning'];
+$('ideaBtn').onclick=()=>{$('prompt').value=IDEAS[Math.floor(Math.random()*IDEAS.length)];refresh();toast('Random idea loaded 💡')};
+/* Queue */
+let queue=JSON.parse(localStorage.getItem('gvg-queue')||'[]');
+if(!localStorage.getItem('gvg-shootout-2026-12-26')){queue=[{"m": "Bing Video Creator", "p": "Vertical 9:16: hooded ghost mascot, glowing amber eyes, tattered dark cloak, rising through neon ultraviolet fog in a dark arcade, turning to camera, slow push-in, cinematic, smooth motion Avoid: blurry, deformed hands, extra fingers, distorted face, morphing, flickering, low quality, text, watermark, logo, cartoonish, daylight"}, {"m": "LoreMotion", "p": "Vertical 9:16 cinematic shot: a hooded ghost mascot with glowing amber eyes and a tattered dark cloak rises through neon ultraviolet fog in a dark arcade, slowly turning toward camera as arcade screens flicker behind it, cloak billowing, particles of light drifting upward, dramatic slow push-in, moody horror-arcade atmosphere, smooth motion, highly detailed, 15 seconds Avoid: blurry, deformed hands, extra fingers, distorted face, morphing, flickering, low quality, text, watermark, logo, cartoonish, daylight"}, {"m": "LoreMotion", "p": "Vertical 9:16: a hooded ghost mascot with glowing amber eyes stands motionless at the end of a dark hallway lit by a single flickering ultraviolet light, then glides silently toward camera, cloak dragging through low fog, unsettling stillness, cinematic horror, smooth slow motion Avoid: blurry, deformed hands, extra fingers, distorted face, morphing, flickering, low quality, text, watermark, logo, cartoonish, daylight"}, {"m": "LoreMotion", "p": "Vertical 9:16: retro arcade cabinet screen bursts into neon ultraviolet light as a hooded ghost mascot with glowing amber eyes leans out of the screen toward camera, pixel particles exploding outward, energetic logo-sting energy, vibrant, smooth motion Avoid: blurry, deformed hands, extra fingers, distorted face, morphing, flickering, low quality, text, watermark, logo, cartoonish, daylight"}, {"m": "Meta AI Vibes", "p": "Vertical 9:16: a hooded ghost mascot with glowing amber eyes and a tattered dark cloak rises through neon ultraviolet fog in a dark arcade, turning toward camera, cloak billowing, slow push-in, cinematic horror-arcade mood, smooth motion, 10 seconds Avoid: blurry, deformed hands, extra fingers, distorted face, morphing, flickering, low quality, text, watermark, logo, cartoonish, daylight"}, {"m": "Google Flow (Veo)", "p": "WINNER ONLY - run after LoreMotion shootout: Vertical 9:16: hooded ghost mascot, glowing amber eyes, tattered dark cloak, rising through neon ultraviolet fog in a dark arcade, turning to camera, slow push-in, cinematic, smooth motion Avoid: blurry, deformed hands, extra fingers, distorted face, morphing, flickering, low quality, text, watermark, logo, cartoonish, daylight"}, {"m": "Google Vids", "p": "WINNER ONLY - run after LoreMotion shootout: Vertical 9:16 cinematic shot: a hooded ghost mascot with glowing amber eyes and a tattered dark cloak rises through neon ultraviolet fog in a dark arcade, slowly turning toward camera as arcade screens flicker behind it, cloak billowing, particles of light drifting upward, dramatic slow push-in, moody horror-arcade atmosphere, smooth motion, highly detailed, 15 seconds Avoid: blurry, deformed hands, extra fingers, distorted face, morphing, flickering, low quality, text, watermark, logo, cartoonish, daylight"}].concat(queue);localStorage.setItem('gvg-queue',JSON.stringify(queue));localStorage.setItem('gvg-shootout-2026-12-26','1')}
+function renderQueue(){$('queue').innerHTML=queue.length?'<h2 style="margin-top:16px">Prompt queue ('+queue.length+')</h2>'+queue.map((q,i)=>`<div class="queueItem"><span><b>${q.m}</b> — ${q.p.replace(/</g,'&lt;')}</span><button data-qlaunch="${i}">Launch</button><button class="ghost" data-qdel="${i}">✕</button></div>`).join(''):'';
+document.querySelectorAll('[data-qdel]').forEach(b=>b.onclick=()=>{queue.splice(+b.dataset.qdel,1);localStorage.setItem('gvg-queue',JSON.stringify(queue));renderQueue()});
+document.querySelectorAll('[data-qlaunch]').forEach(b=>b.onclick=async()=>{const q=queue[+b.dataset.qlaunch];await copyText(q.p);const m=METHODS.find(x=>x.name===q.m)||METHODS[0];bumpLaunch(m.id);toast('Queued prompt copied — paste into '+m.name);window.open(m.url,'_blank')})}
+$('queueBtn').onclick=()=>{if(!$('prompt').value.trim())return toast('Write a prompt first 👻');queue.push({m:METHODS.find(x=>x.id===sel).name,p:finalPrompt()});localStorage.setItem('gvg-queue',JSON.stringify(queue));renderQueue();toast('Added to queue ➕')};
+let favOnly=false;$('favFilter').onclick=()=>{favOnly=!favOnly;$('favFilter').textContent=favOnly?'⭐ Showing favorites':'⭐ Favorites only';renderLib()};
+$('libSearch').addEventListener('input',renderLib);
+$('exportBtn').onclick=()=>{const h=JSON.parse(localStorage.getItem('gvg-hist')||'[]');const txt=h.map(x=>`[${x.t}] ${x.m}\n${x.p}\n`).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='ghost-vid-gen-prompt-log.txt';a.click()};
+renderMethods();refresh();renderHist();renderQueue();
+</script></body></html>
